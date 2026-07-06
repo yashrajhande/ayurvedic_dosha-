@@ -21,7 +21,7 @@ class DoshaCalculator {
   static Future<DoshaPrediction> predict(double hr, double spo2, double tempC) async {
     try {
       final response = await http.post(
-        Uri.parse('http://127.0.0.1:5000/predict'),
+        Uri.parse('http://10.154.218.84:5000/predict'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'heart_rate': hr,

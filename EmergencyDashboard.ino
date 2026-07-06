@@ -1,5 +1,10 @@
+#if defined(ESP32)
+#include <WiFi.h>
+#include <WebServer.h>
+#else
 #include <ESP8266WiFi.h>
 #include <ESP8266WebServer.h>
+#endif
 #include <Wire.h>
 #include "MAX30105.h"
 #include "spo2_algorithm.h"
@@ -10,7 +15,11 @@
 const char* ssid = "KrrishxAnwayy";
 const char* password = "krish987";
 
+#if defined(ESP32)
+WebServer server(80);
+#else
 ESP8266WebServer server(80);
+#endif
 
 // MAX30102
 MAX30105 sensor;
@@ -19,8 +28,17 @@ uint32_t irValue;
 int heartRate = 0;
 int spo2 = 0;
 
-// DS18B20
-#define ONE_WIRE_BUS D4
+// DS18B20 and I2C Pin Mappings
+#if defined(ESP32)
+#define ONE_WIRE_BUS 4 // Connect DS18B20 Data pin to GPIO 4 on ESP32
+#define SDA_PIN 21     // MAX30102 SDA connects to GPIO 21
+#define SCL_PIN 22     // MAX30102 SCL connects to GPIO 22
+#else
+#define ONE_WIRE_BUS D4 // D4 on ESP8266
+#define SDA_PIN D2      // SDA (D2) on ESP8266
+#define SCL_PIN D1      // SCL (D1) on ESP8266
+#endif
+
 OneWire oneWire(ONE_WIRE_BUS);
 DallasTemperature tempSensor(&oneWire);
 float temperature = 0;
@@ -104,8 +122,11 @@ void setup()
   while (WiFi.status() != WL_CONNECTED)
   {
     delay(500);
+    Serial.print(".");
   }
-
+  Serial.println("");
+  Serial.println("WiFi connected");
+  Serial.print("IP Address: ");
   Serial.println(WiFi.localIP());
 
   server.on("/", []() {
@@ -124,7 +145,7 @@ void setup()
 
   server.begin();
 
-  Wire.begin(D2, D1);
+  Wire.begin(SDA_PIN, SCL_PIN);
 
   sensor.begin(Wire);
   sensor.setup(120, 4, 2, 100, 411, 16384);

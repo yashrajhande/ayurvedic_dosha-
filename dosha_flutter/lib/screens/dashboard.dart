@@ -92,7 +92,33 @@ class _DashboardScreenState extends State<DashboardScreen>
                 ],
 
                 // ── Finger Detection Warning ──
-                if (svc.isPolling && !svc.isSimulationMode && !svc.isFingerPresent) ...[
+                // Case 1: Results ready but finger removed → subtle green "locked" chip
+                if (svc.isPolling && !svc.isSimulationMode && !svc.isFingerPresent && v != null) ...[
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: _teal.withOpacity(0.08),
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(color: _teal.withOpacity(0.3)),
+                    ),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.lock_rounded, color: _teal, size: 14),
+                        SizedBox(width: 6),
+                        Text(
+                          'Results locked ✓  You may remove your finger',
+                          style: TextStyle(color: _teal, fontSize: 12, fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                ],
+
+                // Case 2: No result yet and no finger → red "place finger" warning
+                if (svc.isPolling && !svc.isSimulationMode && !svc.isFingerPresent && v == null) ...[
                   _glass(
                     borderColor: _red.withOpacity(0.5),
                     child: Column(
@@ -139,10 +165,19 @@ class _DashboardScreenState extends State<DashboardScreen>
                           ),
                         ),
                         const SizedBox(height: 12),
-                        const Text(
-                          'Keep your finger still for 60 seconds to get an accurate Dosha reading.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: _muted, fontSize: 11),
+                        const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.warning_amber_rounded, color: _orange, size: 14),
+                            SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                'Keep finger still! Removing it before 60s will restart the measurement.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: _orange, fontSize: 11),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),

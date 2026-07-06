@@ -162,13 +162,21 @@ class Esp8266Service extends ChangeNotifier {
     final fingerNow = raw.ir > _irFingerThreshold;
 
     if (!fingerNow) {
-      // Finger removed → reset everything
-      if (_isFingerPresent || _isMeasuring || _stableVitals != null) {
-        _isFingerPresent = false;
-        _isMeasuring     = false;
-        _stableVitals    = null;
-        _resetBuffer();
-        notifyListeners();
+      if (_stableVitals != null) {
+        //  Measurement already COMPLETE — keep results displayed,
+        // just update the finger-presence indicator so UI can show a subtle hint.
+        if (_isFingerPresent) {
+          _isFingerPresent = false;
+          notifyListeners();
+        }
+      } else {
+        //  Finger removed DURING the 60-second collection window → reset and ask to retry.
+        if (_isFingerPresent || _isMeasuring) {
+          _isFingerPresent = false;
+          _isMeasuring     = false;
+          _resetBuffer();
+          notifyListeners();
+        }
       }
       return;
     }
